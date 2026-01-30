@@ -15,7 +15,6 @@ if (!defined('_PS_VERSION_')) {
 
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Filter\Filter;
-use PrestaShop\PrestaShop\Core\Search\Filters\OrderFilters;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 class ColonnaSpedizione extends Module
@@ -91,9 +90,15 @@ class ColonnaSpedizione extends Module
         $searchQueryBuilder->addSelect('car.`name` AS `carrier_name`');
         $searchQueryBuilder->leftJoin(
             'o',
+            _DB_PREFIX_ . 'order_carrier',
+            'oc',
+            'o.`id_order` = oc.`id_order`'
+        );
+        $searchQueryBuilder->leftJoin(
+            'oc',
             _DB_PREFIX_ . 'carrier',
             'car',
-            'o.`id_carrier` = car.`id_carrier`'
+            'oc.`id_carrier` = car.`id_carrier`'
         );
 
         if ('carrier_name' === $searchCriteria->getOrderBy()) {
@@ -112,9 +117,15 @@ class ColonnaSpedizione extends Module
 
         $countQueryBuilder->leftJoin(
             'o',
+            _DB_PREFIX_ . 'order_carrier',
+            'oc',
+            'o.`id_order` = oc.`id_order`'
+        );
+        $countQueryBuilder->leftJoin(
+            'oc',
             _DB_PREFIX_ . 'carrier',
             'car',
-            'o.`id_carrier` = car.`id_carrier`'
+            'oc.`id_carrier` = car.`id_carrier`'
         );
 
         foreach ($searchCriteria->getFilters() as $filterName => $filterValue) {
